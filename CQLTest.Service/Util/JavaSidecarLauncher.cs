@@ -7,7 +7,7 @@ public class JavaSidecarOptions
 {
     public const string Section = "JavaSidecar";
     /// <summary>Path to the sidecar JAR, relative to the app base directory or absolute.</summary>
-    public string JarPath { get; set; } = @"..\lib\cql-sidecar-1.0.0.jar";
+    public string JarPath { get; set; } = "lib/cql-sidecar-1.0.0.jar";
     /// <summary>How long to wait for the sidecar to become healthy on startup.</summary>
     public int StartupTimeoutSeconds { get; set; } = 60;
     /// <summary>Base URL used for health polling — should match the sidecar's server.port.</summary>
@@ -53,9 +53,10 @@ public sealed class JavaSidecarLauncher(IOptions<JavaSidecarOptions> opts, ILogg
             catch { /* not running yet, proceed to launch */ }
         }
 
-        var jarPath = Path.IsPathRooted(_opts.JarPath)
-            ? _opts.JarPath
-            : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, _opts.JarPath));
+        var configured = _opts.JarPath.Replace('\\', Path.DirectorySeparatorChar);
+        var jarPath = Path.IsPathRooted(configured) ? 
+            configured : 
+            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, configured));
 
         if (!File.Exists(jarPath))
             throw new FileNotFoundException(
@@ -144,23 +145,27 @@ public sealed class JavaSidecarLauncher(IOptions<JavaSidecarOptions> opts, ILogg
 
     private static string FindJava()
     {
-        // 1. JAVA_HOME env var
+        var exe = OperatingSystem.IsWindows() ? "java.exe" : "java"; 
+
+        // 1. JAVA_HOME
         var javaHome = Environment.GetEnvironmentVariable("JAVA_HOME");
-        if (!string.IsNullOrEmpty(javaHome))
+        if (!string.IsNullOrEmpty(javaHome)) 
         {
-            var candidate = Path.Combine(javaHome, "bin", "java.exe");
-            if (File.Exists(candidate)) return candidate;
+            var candidate = Path.Combine(javaHome, "bin", exe); 
+            if (File.Exists(candidate)) 
+                return candidate; 
         }
 
-        // 2. java.exe on PATH
-        foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';'))
+        // 2. PATH (';' on Windows, ':' on macOS/Linux)
+        var path = Environment.GetEnvironmentVariable("PATH") ?? ""; 
+        foreach (var dir in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
         {
-            var candidate = Path.Combine(dir.Trim(), "java.exe");
-            if (File.Exists(candidate)) return candidate;
+            var candidate = Path.Combine(dir.Trim(), exe); 
+            if (File.Exists(candidate))
+                return candidate;
         }
 
-        throw new FileNotFoundException(
-            "java.exe not found. Set JAVA_HOME or add Java to PATH.");
+        throw new FileNotFoundException($"{exe} not found. Set JAVA_HOME or add Java to PATH.");
     }
 
     public void Dispose()

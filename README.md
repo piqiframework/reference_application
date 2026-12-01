@@ -43,8 +43,9 @@ performance.
 
 List things that are prerequisites to setting up the project.
 
-- .NET SDK 8.0 or later
+- .NET SDK 10.0 or later
 - Visual Studio or other IDEs
+- Java 17+ and Maven (for building the Java sidecar)
 
 ### Installation
 
@@ -80,7 +81,7 @@ List things that are prerequisites to setting up the project.
     dotnet build
     ```
 
-6.  Run the Application (This will start the web service, currently configured to run on port 44398 `https://localhost:44398/`):
+6.  Run the Application (This will start the web service, currently configured to run on port 7168 `https://localhost:7168/`):
 
     ```sh
     dotnet run
@@ -116,7 +117,7 @@ Once the application is running, you can interact with the API using the built-i
    Open your web browser and go to:
 
    ```
-   https://localhost:44398/swagger
+   https://localhost:7168/swagger
    ```
 
 2. **Explore Endpoints:**

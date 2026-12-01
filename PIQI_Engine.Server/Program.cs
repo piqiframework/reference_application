@@ -63,7 +63,8 @@ public partial class Program
             // Pull base URL from configuration
             var baseUrl = builder.Configuration["Fhir:BaseUrl"];
 
-            client.BaseAddress = new Uri(baseUrl);
+            if (!string.IsNullOrWhiteSpace(baseUrl))
+                client.BaseAddress = new Uri(baseUrl);
             client.DefaultRequestHeaders.Add("Accept", "application/fhir+json");
         });
 

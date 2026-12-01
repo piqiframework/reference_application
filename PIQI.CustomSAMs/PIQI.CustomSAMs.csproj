@@ -18,22 +18,27 @@
 
 	<Target Name="CopyToPlugins" AfterTargets="Build">
 		<!-- Ensure the Plugins directory exists -->
-		<MakeDir Directories="..\PIQI_Engine.Server\Plugins" />
+		<MakeDir Directories="../PIQI_Engine.Server/Plugins" />
 		<!-- Copy the DLL -->
-		<Copy SourceFiles="$(TargetDir)$(TargetFileName)" DestinationFolder="..\PIQI_Engine.Server\Plugins\" />
+		<Copy SourceFiles="$(TargetDir)$(TargetFileName)" DestinationFolder="../PIQI_Engine.Server/Plugins/" />
 		<!-- Optionally copy the PDB for debugging -->
-		<Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="..\PIQI_Engine.Server\Plugins\" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+		<Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="../PIQI_Engine.Server/Plugins/" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
 	</Target>
 
 	<Target Name="PublishToPlugins" AfterTargets="Publish">
-		<MakeDir Directories="..\PIQI_Engine.Server\Plugins" />
-		<Copy SourceFiles="$(PublishDir)PIQI.CustomSAMs.dll" DestinationFolder="..\PIQI_Engine.Server\Plugins\" />
+		<MakeDir Directories="../PIQI_Engine.Server/Plugins" />
+		<Copy SourceFiles="$(PublishDir)PIQI.CustomSAMs.dll" DestinationFolder="../PIQI_Engine.Server/Plugins/" />
 	</Target>
 
 	<ItemGroup>
 		<Content Include="Plugins\**\*.*">
 			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
 		</Content>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <PackageReference Include="MySqlConnector" Version="3.0.0" />
+	  <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
 	</ItemGroup>
 
 </Project>

@@ -36,6 +36,7 @@ bld/
 [Ll]ogs/
 [Dd]ist/
 [Pp]lugins/
+[Tt]arget/
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/
